@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breast Cancer Diagnostic</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+    header p {
+      color: #718096;
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 1.8rem 2rem;
+      max-width: 900px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4a5568;
+      margin-bottom: 0.3rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.52rem 0.8rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+      background: #f7fafc;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      padding: 0.65rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+
+    #btn-predict {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      flex: 1;
+    }
+    #btn-predict:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    #btn-sample {
+      background: #edf2f7;
+      color: #4a5568;
+    }
+    #btn-clear {
+      background: #fff5f5;
+      color: #e53e3e;
+      border: 1.5px solid #fed7d7;
+    }
+
+    /* Result */
+    #result {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .result-banner {
+      border-radius: 14px;
+      padding: 1.6rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+    .result-banner.malignant {
+      background: linear-gradient(135deg, #fff5f5, #fed7d7);
+      border: 2px solid #fc8181;
+    }
+    .result-banner.benign {
+      background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+      border: 2px solid #68d391;
+    }
+
+    .result-icon { font-size: 2.8rem; }
+
+    .result-info h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .result-info .sub { font-size: 0.9rem; color: #718096; margin-top: 0.2rem; }
+
+    /* Probability bars */
+    .prob-section { margin-top: 1.2rem; }
+    .prob-section h4 { font-size: 0.85rem; font-weight: 600; color: #4a5568; margin-bottom: 0.6rem; }
+
+    .bar-row { margin-bottom: 0.6rem; }
+    .bar-row span { font-size: 0.82rem; color: #4a5568; display: flex; justify-content: space-between; margin-bottom: 0.2rem; }
+    .bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+    .bar-fill.malignant { background: linear-gradient(90deg, #fc8181, #e53e3e); }
+    .bar-fill.benign    { background: linear-gradient(90deg, #68d391, #38a169); }
+
+    /* Confidence badge */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-left: 0.5rem;
+    }
+    .badge.high   { background: #c6f6d5; color: #22543d; }
+    .badge.medium { background: #fefcbf; color: #744210; }
+    .badge.low    { background: #fed7d7; color: #742a2a; }
+
+    /* Error */
+    #error {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff5f5;
+      border: 2px solid #fc8181;
+      border-radius: 14px;
+      padding: 1rem 1.4rem;
+      color: #c53030;
+      font-weight: 500;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 Breast Cancer Diagnostic</h1>
+  <p>Enter tumor measurements below to get an AI-powered diagnosis prediction.</p>
+</header>
+
+<div class="card">
+  <h2>📋 Tumor Features</h2>
+  <div class="grid" id="feature-grid">
+    <!-- Inputs injected by JS -->
+  </div>
+  <div class="actions">
+    <button id="btn-sample" onclick="fillSample()">📥 Fill Sample Data</button>
+    <button id="btn-clear" onclick="clearForm()">🗑 Clear</button>
+    <button id="btn-predict" onclick="predict()">Predict Diagnosis</button>
+  </div>
+</div>
+
+<div id="error"></div>
+<div id="result"></div>
+
+<script>
+  const FEATURES = [
+    "mean radius","mean texture","mean perimeter","mean area","mean smoothness",
+    "mean compactness","mean concavity","mean concave points","mean symmetry",
+    "mean fractal dimension","radius error","texture error","perimeter error",
+    "area error","smoothness error","compactness error","concavity error",
+    "concave points error","symmetry error","fractal dimension error",
+    "worst radius","worst texture","worst perimeter","worst area",
+    "worst smoothness","worst compactness","worst concavity",
+    "worst concave points","worst symmetry","worst fractal dimension"
+  ];
+
+  // Build input grid
+  const grid = document.getElementById('feature-grid');
+  FEATURES.forEach(name => {
+    const div = document.createElement('div');
+    div.className = 'field';
+    div.innerHTML = `<label>${name}</label><input type="number" step="any" id="f_${name.replace(/ /g,'_')}" placeholder="0.0" />`;
+    grid.appendChild(div);
+  });
+
+  async function fillSample() {
+    const btn = document.getElementById('btn-sample');
+    btn.textContent = '⏳ Loading…';
+    btn.disabled = true;
+    try {
+      const resp = await fetch('/sample');
+      const data = await resp.json();
+      FEATURES.forEach(name => {
+        const el = document.getElementById(`f_${name.replace(/ /g,'_')}`);
+        if (el && data.features[name] !== undefined) el.value = data.features[name];
+      });
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('error').style.display = 'none';
+    } catch(e) {
+      alert('Could not load sample: ' + e.message);
+    } finally {
+      btn.textContent = '📥 Fill Sample Data';
+      btn.disabled = false;
+    }
+  }
+
+  function clearForm() {
+    FEATURES.forEach(name => {
+      const el = document.getElementById(`f_${name.replace(/ /g,'_')}`);
+      if (el) el.value = '';
+    });
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('error').style.display = 'none';
+  }
+
+  async function predict() {
+    const btn = document.getElementById('btn-predict');
+    const errDiv = document.getElementById('error');
+    const resDiv = document.getElementById('result');
+
+    // Build features dict
+    const features = {};
+    let missing = [];
+    FEATURES.forEach(name => {
+      const el = document.getElementById(`f_${name.replace(/ /g,'_')}`);
+      const val = el ? el.value.trim() : '';
+      if (val === '') missing.push(name);
+      else features[name] = parseFloat(val);
+    });
+
+    if (missing.length > 0) {
+      errDiv.style.display = 'block';
+      errDiv.textContent = `⚠️ Please fill in: ${missing.slice(0,5).join(', ')}${missing.length > 5 ? '…' : ''}`;
+      resDiv.style.display = 'none';
+      return;
+    }
+
+    // Show loading state
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Predicting…';
+    errDiv.style.display = 'none';
+    resDiv.style.display = 'none';
+
+    try {
+      const resp = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        throw new Error(err.detail || `HTTP ${resp.status}`);
+      }
+
+      const data = await resp.json();
+      showResult(data);
+    } catch(e) {
+      errDiv.style.display = 'block';
+      errDiv.textContent = `❌ Error: ${e.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Predict Diagnosis';
+    }
+  }
+
+  function showResult(data) {
+    const resDiv = document.getElementById('result');
+    const isMalignant = data.prediction === 0;
+    const cls = isMalignant ? 'malignant' : 'benign';
+    const icon = isMalignant ? '⚠️' : '✅';
+    const label = data.diagnosis.charAt(0).toUpperCase() + data.diagnosis.slice(1);
+    const conf = (data.confidence * 100).toFixed(1);
+    const badgeCls = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.65 ? 'medium' : 'low';
+
+    const malPct = (data.probabilities.malignant_0 * 100).toFixed(1);
+    const benPct = (data.probabilities.benign_1 * 100).toFixed(1);
+
+    resDiv.innerHTML = `
+      <div class="result-banner ${cls}">
+        <div class="result-icon">${icon}</div>
+        <div class="result-info">
+          <h3>${label} <span class="badge ${badgeCls}">${conf}% confident</span></h3>
+          <p class="sub">Prediction class: ${data.prediction} &nbsp;|&nbsp; Model: Random Forest</p>
+          <div class="prob-section">
+            <h4>Probability Breakdown</h4>
+            <div class="bar-row">
+              <span><span>Malignant (0)</span><span>${malPct}%</span></span>
+              <div class="bar-track"><div class="bar-fill malignant" style="width:${malPct}%"></div></div>
+            </div>
+            <div class="bar-row">
+              <span><span>Benign (1)</span><span>${benPct}%</span></span>
+              <div class="bar-track"><div class="bar-fill benign" style="width:${benPct}%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    resDiv.style.display = 'block';
+    resDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
