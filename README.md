@@ -12,7 +12,7 @@ Week4-Tasks/
 ├── 📓 train_model.ipynb        # Data loading, EDA, model training & comparison
 ├── 🤖 app.py                   # FastAPI backend (REST API + serves UI)
 ├── 📊 model_comparison.csv     # Model performance results (auto-generated)
-├── 💾 cancer_model.joblib      # Serialized best model bundle (auto-generated)
+├── 💾 breast_cancer_model.joblib      # Serialized best model bundle (auto-generated)
 ├── 📋 requirements.txt         # Python dependencies
 ├── 📂 templates/
 │   └── 🌐 index.html           # Frontend UI (HTML + CSS + JS)
@@ -26,15 +26,15 @@ Week4-Tasks/
 ### 1. 📓 Model Training (`train_model.ipynb`)
 
 - Loads the **Wisconsin Breast Cancer Dataset** (569 samples, 30 features)
-- Trains and compares **6 models**: Logistic Regression, Decision Tree, Random Forest, Linear Regression, K-Nearest Neighbors, KMeans & Agglomerative Clustering
+- Trains and compares **8 models**: Logistic Regression, Decision Tree, Random Forest, Tuned Random Forest (GridSearchCV), Linear Regression, K-Nearest Neighbors, KMeans Clustering & Agglomerative Clustering
 - Uses **GridSearchCV** to tune the best Random Forest
-- Saves the **highest-accuracy model** + scaler into `cancer_model.joblib`
+- Saves the **highest-accuracy model** + scaler into `breast_cancer_model.joblib`
 - Outputs `model_comparison.csv` with Accuracy, Precision, Recall, F1, ROC AUC & Silhouette scores
 
 ### 2. ⚡ API (`app.py`)
 
 - Built with **FastAPI**
-- Loads `cancer_model.joblib` on startup
+- Loads `breast_cancer_model.joblib` on startup
 - Exposes REST endpoints for predictions, health checks, and random samples
 - Serves the HTML frontend at `/`
 
@@ -50,15 +50,15 @@ Week4-Tasks/
 
 | Model | Accuracy | Precision | Recall | F1 Score | ROC AUC |
 |:---|:---:|:---:|:---:|:---:|:---:|
-| 🥇 Logistic Regression | 0.9825 | 0.9861 | 0.9861 | 0.9861 | 0.9954 |
-| 🥈 Random Forest | 0.9737 | 1.0000 | 0.9286 | 0.9630 | 0.9927 |
-| 🥉 Linear Regression | 0.9561 | 0.9467 | 0.9861 | 0.9660 | 0.9924 |
+| 🥇 Random Forest | 0.9737 | 1.0000 | 0.9286 | 0.9630 | 0.9927 |
+| 🥈 Decision Tree | 0.7281 | 0.5821 | 0.9286 | 0.7156 | 0.7698 |
+| 🥉 Logistic Regression | 0.7193 | 0.5694 | 0.9762 | 0.7193 | 0.7728 |
+| Linear Regression | 0.6930 | 0.5467 | 0.9762 | 0.7009 | 0.7520 |
 | K-Nearest Neighbors | 0.6930 | 0.5479 | 0.9524 | 0.6957 | 0.7470 |
-| Decision Tree | 0.7368 | 0.5909 | 0.9286 | 0.7222 | 0.7768 |
 | KMeans Clustering | — | — | — | — | Silhouette: 0.3152 |
 | Agglomerative Clustering | — | — | — | — | Silhouette: 0.3301 |
 
-> The best model by accuracy is automatically selected and saved to `cancer_model.joblib`.
+> The best model by accuracy is automatically selected and saved to `breast_cancer_model.joblib`.
 
 ---
 
@@ -81,7 +81,7 @@ pip install -r requirements.txt
 
 Open and run all cells in `train_model.ipynb`.  
 This will generate:
-- ✅ `cancer_model.joblib` — the saved model bundle
+- ✅ `breast_cancer_model.joblib` — the saved model bundle
 - ✅ `model_comparison.csv` — performance comparison table
 
 ### Step 3 — Start the API Server
@@ -195,8 +195,8 @@ Open your browser and go to 👉 **http://127.0.0.1:8000**
 
 ## 📌 Notes
 
-- `cancer_model.joblib` is **auto-selected** as the highest-accuracy classifier from `results_df` — no manual model picking needed.
-- Re-running `train_model.ipynb` regenerates both `cancer_model.joblib` and `model_comparison.csv` automatically.
+- `breast_cancer_model.joblib` is **auto-selected** as the highest-accuracy classifier from `results_df` — no manual model picking needed.
+- Re-running `train_model.ipynb` regenerates both `breast_cancer_model.joblib` and `model_comparison.csv` automatically.
 - The `/sample` endpoint picks a **different random row** every time, so you can test multiple patient profiles without manually typing values.
 
 ---
